@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment - FundiPro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50">
+  <nav class="bg-blue-600 text-white p-4">
+    <div class="container mx-auto flex justify-between items-center">
+      <h1 class="text-2xl font-bold"><a href="index.html" class="text-white">FundiPro</a></h1>
+      <div class="flex space-x-6">
+        <a href="index.html" class="hover:text-blue-200">Home</a>
+        <a href="services.html" class="hover:text-blue-200">Services</a>
+        <a href="about.html" class="hover:text-blue-200">About</a>
+        <a href="contact.html" class="hover:text-blue-200">Contact</a>
+      </div>
+      <div class="space-x-4">
+        <a href="index.html" class="px-4 py-2 bg-white text-blue-600 rounded">Login</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container mx-auto mt-10 px-4 max-w-md">
+    <h2 class="text-3xl font-bold mb-6 text-center">Payment</h2>
+    
+    <div class="bg-white p-8 rounded-lg shadow">
+      <!-- Booking Summary -->
+      <div class="mb-6 p-4 bg-gray-50 rounded">
+        <h3 class="font-bold mb-2">Booking Summary</h3>
+        <p class="text-sm mb-1">Provider: <span id="summaryProvider"></span></p>
+        <p class="text-sm mb-1">Service: <span id="summaryService"></span></p>
+        <p class="text-sm mb-1">Address: <span id="summaryAddress"></span></p>
+        <p class="text-sm mb-1">Time: <span id="summaryTime"></span> hours</p>
+        <p class="text-lg font-bold mt-2">Total: KES <span id="summaryTotal">0</span></p>
+      </div>
+
+      <!-- Payment Form -->
+      <form onsubmit="handlePayment(event)">
+        <div class="mb-4">
+          <label class="block mb-2 font-semibold">Payment Method</label>
+          <select id="paymentMethod" class="w-full p-2 border rounded" onchange="togglePaymentFields()">
+            <option value="mpesa">M-Pesa</option>
+            <option value="card">Credit/Debit Card</option>
+          </select>
+        </div>
+
+        <!-- M-Pesa Fields -->
+        <div id="mpesaFields" class="mb-4">
+          <label class="block mb-2 font-semibold">M-Pesa Phone Number *</label>
+          <input type="tel" id="mpesaPhone" class="w-full p-2 border rounded" placeholder="254700000000" required>
+          <p class="text-xs text-gray-500 mt-1">Enter your M-Pesa registered phone number</p>
+        </div>
+
+        <!-- Card Fields (Hidden by default) -->
+        <div id="cardFields" class="hidden">
+          <div class="mb-4">
+            <label class="block mb-2 font-semibold">Card Number *</label>
+            <input type="text" id="cardNumber" class="w-full p-2 border rounded" placeholder="1234 5678 9012 3456">
+          </div>
+          <div class="flex gap-4 mb-4">
+            <div class="flex-1">
+              <label class="block mb-2 font-semibold">Expiry *</label>
+              <input type="text" id="cardExpiry" class="w-full p-2 border rounded" placeholder="MM/YY">
+            </div>
+            <div class="flex-1">
+              <label class="block mb-2 font-semibold">CVV *</label>
+              <input type="text" id="cardCvv" class="w-full p-2 border rounded" placeholder="123">
+            </div>
+          </div>
+          <div class="mb-4">
+            <label class="block mb-2 font-semibold">Cardholder Name *</label>
+            <input type="text" id="cardName" class="w-full p-2 border rounded" placeholder="John Doe">
+          </div>
+        </div>
+
+        <div class="flex gap-4">
+          <button type="submit" id="payButton" class="flex-1 bg-green-600 text-white px-6 py-2 rounded hover:bg-green-700">
+            Pay KES <span id="payAmount">0</span>
+          </button>
+          <a href="booking.html" class="flex-1 bg-gray-300 text-center px-6 py-2 rounded hover:bg-gray-400">Back</a>
+        </div>
+      </form>
+    </div>
+
+    <!-- Payment Status Modal -->
+    <div id="paymentModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <div class="bg-white p-8 rounded-lg max-w-sm w-full">
+        <div class="text-center">
+          <div id="paymentSpinner" class="mb-4">
+            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+          </div>
+          <h3 class="text-xl font-bold mb-2" id="paymentTitle">Processing Payment</h3>
+          <p class="text-gray-600 mb-4" id="paymentMessage">Please wait while we process your payment...</p>
+          <button id="paymentOkButton" class="hidden bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700" onclick="closePaymentModal()">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'http://localhost:5000/api';
+    let bookingData = {};
+
+    function getUrlParams() {
+      const params = new URLSearchParams(window.location.search);
+      return {
+        providerId: params.get('providerId'),
+        providerName: params.get('providerName'),
+        serviceName: params.get('serviceName'),
+        serviceAddress: params.get('serviceAddress'),
+        estimatedTime: params.get('estimatedTime'),
+        totalAmount: params.get('totalAmount'),
+        baseFee: parseFloat(params.get('baseFee')) || 0,
+        hourlyRate: parseFloat(params.get('hourlyRate')) || 0,
+        serviceId: params.get('serviceId')
+      };
+    }
+
+    function initPayment() {
+      bookingData = getUrlParams();
+      
+      // Populate summary
+      document.getElementById('summaryProvider').textContent = bookingData.providerName || '';
+      document.getElementById('summaryService').textContent = bookingData.serviceName || '';
+      document.getElementById('summaryAddress').textContent = bookingData.serviceAddress || '';
+      document.getElementById('summaryTime').textContent = bookingData.estimatedTime || '1';
+      document.getElementById('summaryTotal').textContent = bookingData.totalAmount || '0';
+      document.getElementById('payAmount').textContent = bookingData.totalAmount || '0';
+    }
+
+    function togglePaymentFields() {
+      const method = document.getElementById('paymentMethod').value;
+      const mpesaFields = document.getElementById('mpesaFields');
+      const cardFields = document.getElementById('cardFields');
+      
+      if (method === 'mpesa') {
+        mpesaFields.classList.remove('hidden');
+        cardFields.classList.add('hidden');
+        document.getElementById('mpesaPhone').required = true;
+        document.getElementById('cardNumber').required = false;
+      } else {
+        mpesaFields.classList.add('hidden');
+        cardFields.classList.remove('hidden');
+        document.getElementById('mpesaPhone').required = false;
+        document.getElementById('cardNumber').required = true;
+      }
+    }
+
+    async function handlePayment(event) {
+      event.preventDefault();
+      
+      const paymentMethod = document.getElementById('paymentMethod').value;
+      showPaymentModal();
+      
+      try {
+        if (paymentMethod === 'mpesa') {
+          await processMpesaPayment();
+        } else {
+          await processCardPayment();
+        }
+      } catch (error) {
+        showPaymentError(error.message);
+      }
+    }
+
+    async function processMpesaPayment() {
+      const phone = document.getElementById('mpesaPhone').value;
+      const amount = bookingData.totalAmount;
+      const token = localStorage.getItem('token');
+      
+      if (!token) {
+        throw new Error('Please login to complete booking');
+      }
+      
+      console.log('Token:', token); // Debug log
+      
+      try {
+        const response = await fetch(`${API_URL}/payment/mpesa`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            phone: phone,
+            amount: amount,
+            bookingData: bookingData
+          })
+        });
+        
+        console.log('Response status:', response.status); // Debug log
+        
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({}));
+          if (response.status === 403 || errorData.error === 'Access denied') {
+            throw new Error('LOGIN_REQUIRED');
+          }
+          throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+        }
+        
+        const result = await response.json();
+        
+        if (result.success) {
+          showPaymentSuccess('M-Pesa payment initiated! Please check your phone for the payment prompt.');
+        } else {
+          throw new Error(result.error || 'Payment failed');
+        }
+      } catch (error) {
+        if (error.message === 'LOGIN_REQUIRED') {
+          alert('Please login as a client to make payments. You will be redirected to the login page.');
+          localStorage.removeItem('token');
+          localStorage.removeItem('user');
+          window.location.href = 'index.html';
+          return;
+        }
+        if (error.name === 'TypeError' && error.message.includes('fetch')) {
+          throw new Error('Cannot connect to server. Please ensure the backend server is running on port 5000.');
+        }
+        throw error;
+      }
+    }
+
+    async function processCardPayment() {
+      const cardNumber = document.getElementById('cardNumber').value;
+      const cardExpiry = document.getElementById('cardExpiry').value;
+      const cardCvv = document.getElementById('cardCvv').value;
+      const cardName = document.getElementById('cardName').value;
+      const amount = bookingData.totalAmount;
+      const token = localStorage.getItem('token');
+      
+      if (!token) {
+        throw new Error('Please login to complete booking');
+      }
+      
+      try {
+        const response = await fetch(`${API_URL}/payment/card`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            cardNumber: cardNumber,
+            expiryDate: cardExpiry,
+            cvv: cardCvv,
+            cardholderName: cardName,
+            amount: amount,
+            bookingData: bookingData
+          })
+        });
+        
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({}));
+          if (response.status === 403 || errorData.error === 'Access denied') {
+            throw new Error('LOGIN_REQUIRED');
+          }
+          throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+        }
+        
+        const result = await response.json();
+        
+        if (result.success) {
+          showPaymentSuccess('Card payment processed successfully!');
+        } else {
+          throw new Error(result.error || 'Payment failed');
+        }
+      } catch (error) {
+        if (error.message === 'LOGIN_REQUIRED') {
+          alert('Please login as a client to make payments. You will be redirected to the login page.');
+          localStorage.removeItem('token');
+          localStorage.removeItem('user');
+          window.location.href = 'index.html';
+          return;
+        }
+        if (error.name === 'TypeError' && error.message.includes('fetch')) {
+          throw new Error('Cannot connect to server. Please ensure the backend server is running on port 5000.');
+        }
+        throw error;
+      }
+    }
+
+    function showPaymentModal() {
+      document.getElementById('paymentModal').classList.remove('hidden');
+      document.getElementById('paymentSpinner').classList.remove('hidden');
+      document.getElementById('paymentTitle').textContent = 'Processing Payment';
+      document.getElementById('paymentMessage').textContent = 'Please wait while we process your payment...';
+      document.getElementById('paymentOkButton').classList.add('hidden');
+    }
+
+    function showPaymentSuccess(message) {
+      document.getElementById('paymentSpinner').classList.add('hidden');
+      document.getElementById('paymentTitle').textContent = 'Payment Successful';
+      document.getElementById('paymentMessage').textContent = message;
+      document.getElementById('paymentOkButton').classList.remove('hidden');
+    }
+
+    function showPaymentError(message) {
+      document.getElementById('paymentSpinner').classList.add('hidden');
+      document.getElementById('paymentTitle').textContent = 'Payment Failed';
+      document.getElementById('paymentMessage').textContent = message;
+      document.getElementById('paymentOkButton').classList.remove('hidden');
+    }
+
+    function closePaymentModal() {
+      document.getElementById('paymentModal').classList.add('hidden');
+      window.location.href = 'client-dashboard.html';
+    }
+
+    initPayment();
+  </script>
+</body>
+</html>

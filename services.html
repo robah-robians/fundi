@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Services - FundiPro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-gray-50">
+  <nav class="bg-blue-600 text-white p-4">
+    <div class="container mx-auto flex justify-between items-center">
+      <h1 class="text-2xl font-bold"><a href="index.html" class="text-white">FundiPro</a></h1>
+      <div class="flex space-x-6">
+        <a href="index.html" class="hover:text-blue-200">Home</a>
+        <a href="services.html" class="hover:text-blue-200 font-bold">Services</a>
+        <a href="about.html" class="hover:text-blue-200">About</a>
+        <a href="contact.html" class="hover:text-blue-200">Contact</a>
+      </div>
+      <div class="space-x-4">
+        <button id="backToDashboard" class="hidden px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700" onclick="goBackToDashboard()">← Back to Dashboard</button>
+        <a href="index.html" class="px-4 py-2 bg-white text-blue-600 rounded">Login</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container mx-auto mt-10 px-4">
+    <h2 class="text-3xl font-bold mb-6 text-center">Available Services</h2>
+    <p class="text-center text-gray-600 mb-4">Browse services from verified professionals</p>
+    
+    <!-- Search and Filter Bar -->
+    <div class="max-w-2xl mx-auto mb-8">
+      <div class="flex gap-2">
+        <input type="text" id="searchInput" placeholder="Search by category or subcategory..." class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <button onclick="searchServices()" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"><i class="fas fa-search"></i></button>
+        <button onclick="resetSearch()" class="px-6 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600"><i class="fas fa-redo"></i></button>
+      </div>
+    </div>
+    
+    <div id="servicesList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    <div id="pagination" class="flex justify-center items-center gap-2 mt-8"></div>
+  </div>
+
+  <footer class="bg-gray-800 text-white mt-16">
+    <div class="container mx-auto px-4 py-8">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div>
+          <h3 class="text-xl font-bold mb-4">FundiPro</h3>
+          <p class="text-gray-400">Professional service marketplace connecting clients with verified providers.</p>
+        </div>
+        <div>
+          <h4 class="font-bold mb-4">Quick Links</h4>
+          <ul class="space-y-2">
+            <li><a href="index.html" class="text-gray-400 hover:text-white">Home</a></li>
+            <li><a href="services.html" class="text-gray-400 hover:text-white">Services</a></li>
+            <li><a href="about.html" class="text-gray-400 hover:text-white">About</a></li>
+            <li><a href="contact.html" class="text-gray-400 hover:text-white">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-bold mb-4">Services</h4>
+          <ul class="space-y-2 text-gray-400">
+            <li>Mechanical</li>
+            <li>Electrical</li>
+            <li>Cleaning</li>
+            <li>Plumbing</li>
+            <li>Carpentry</li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-bold mb-4">Contact</h4>
+          <ul class="space-y-2 text-gray-400">
+            <li>Email: support@fundipro.com</li>
+            <li>Phone: +254 700 000 000</li>
+            <li>Nairobi, Kenya</li>
+          </ul>
+        </div>
+      </div>
+      <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
+        <p>&copy; 2026 FundiPro. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Reviews Modal -->
+  <div id="reviewsModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white p-8 rounded-lg max-w-2xl w-full max-h-screen overflow-y-auto">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-2xl font-bold">Reviews</h3>
+        <button onclick="closeReviewsModal()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+      </div>
+      
+      <!-- Read-only reviews display -->
+      <div class="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+        <p class="text-blue-800 text-center">
+          <span class="font-semibold">Want to leave a review?</span><br>
+          Complete a service booking to share your experience from your dashboard.
+        </p>
+      </div>
+      
+      <div id="reviewsList"></div>
+    </div>
+  </div>
+
+  <script src="public/js/subcategory-helper.js"></script>
+  <script>
+    const API_URL = 'http://localhost:5000/api';
+    let allCards = [];
+    let filteredCards = [];
+    let currentPage = 1;
+    const cardsPerPage = 12;
+
+    async function loadServices() {
+      const list = document.getElementById('servicesList');
+      list.innerHTML = '<p class="col-span-4 text-center text-gray-600">Loading services...</p>';
+      
+      try {
+        const response = await fetch(`${API_URL}/services/available`);
+        
+        if (!response.ok) {
+          throw new Error(`Server error: ${response.status} - ${response.statusText}`);
+        }
+        
+        const data = await response.json();
+        
+        if (data.error) {
+          throw new Error(data.error);
+        }
+        
+        if (!Array.isArray(data)) {
+          list.innerHTML = '<p class="col-span-4 text-center text-gray-600">No services available at the moment</p>';
+          return;
+        }
+        
+        if (data.length === 0) {
+          list.innerHTML = '<p class="col-span-4 text-center text-gray-600">No verified providers available yet. Please check back later.</p>';
+          return;
+        }
+        
+        allCards = [];
+        data.forEach(provider => {
+          const hourlyRate = provider.hourly_rate ? provider.hourly_rate.toString() : 'N/A';
+          const subcategoryIds = provider.sub_service_category ? provider.sub_service_category.split(',') : [];
+          
+          if (subcategoryIds.length === 0) {
+            allCards.push(createServiceCard(provider, 'General services', hourlyRate));
+          } else {
+            subcategoryIds.forEach(subId => {
+              const subName = formatSubcategories(subId.trim());
+              allCards.push(createServiceCard(provider, subName, hourlyRate));
+            });
+          }
+        });
+        
+        displayPage(1);
+      } catch (error) {
+        console.error('Error loading services:', error);
+        if (error.message.includes('Failed to fetch')) {
+          list.innerHTML = '<p class="col-span-4 text-center text-red-600">Cannot connect to server. Please make sure the backend is running on port 5000.</p>';
+        } else {
+          list.innerHTML = `<p class="col-span-4 text-center text-red-600">Error: ${error.message}</p>`;
+        }
+      }
+    }
+
+    function displayPage(page) {
+      currentPage = page;
+      const start = (page - 1) * cardsPerPage;
+      const end = start + cardsPerPage;
+      const cardsToDisplay = filteredCards.length > 0 ? filteredCards : allCards;
+      const pageCards = cardsToDisplay.slice(start, end);
+      
+      document.getElementById('servicesList').innerHTML = pageCards.length > 0 ? pageCards.join('') : '<p class="col-span-4 text-center text-gray-600">No services found</p>';
+      renderPagination();
+    }
+
+    function renderPagination() {
+      const cardsToDisplay = filteredCards.length > 0 ? filteredCards : allCards;
+      const totalPages = Math.ceil(cardsToDisplay.length / cardsPerPage);
+      if (totalPages <= 1) {
+        document.getElementById('pagination').innerHTML = '';
+        return;
+      }
+      
+      let html = '';
+      if (currentPage > 1) {
+        html += `<button onclick="displayPage(${currentPage - 1})" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Previous</button>`;
+      }
+      
+      for (let i = 1; i <= totalPages; i++) {
+        if (i === currentPage) {
+          html += `<button class="px-4 py-2 bg-blue-800 text-white rounded font-bold">${i}</button>`;
+        } else {
+          html += `<button onclick="displayPage(${i})" class="px-4 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300">${i}</button>`;
+        }
+      }
+      
+      if (currentPage < totalPages) {
+        html += `<button onclick="displayPage(${currentPage + 1})" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Next</button>`;
+      }
+      
+      document.getElementById('pagination').innerHTML = html;
+    }
+
+    function createServiceCard(provider, subcategory, hourlyRate) {
+      const description = provider.service_description || 'No description provided';
+      return `
+        <div class="bg-white p-6 rounded-lg shadow hover:shadow-lg transition">
+          <h3 class="text-xl font-bold text-blue-600 mb-2">${provider.service_category}</h3>
+          <p class="text-gray-700 font-semibold mb-4">${subcategory}</p>
+          <div class="border-t border-b py-3 mb-4">
+            <div class="flex items-center justify-between mb-2">
+              <p class="text-lg font-semibold text-gray-800">${provider.full_name}</p>
+              <div class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden border-2 border-blue-200 cursor-pointer hover:border-blue-400 transition" onclick="showProviderProfile(${provider.id})" title="View Profile">
+                ${provider.profile_picture ? 
+                  `<img src="http://localhost:5000/uploads/${provider.profile_picture}" alt="${provider.full_name}" class="w-full h-full object-cover">` : 
+                  `<span class="text-blue-600 font-bold text-sm">${provider.full_name.charAt(0).toUpperCase()}</span>`
+                }
+              </div>
+            </div>
+            <div class="flex items-center gap-2 cursor-pointer hover:underline" onclick="showReviews(${provider.id}, '${provider.full_name}', '${subcategory}')">
+              <div class="flex text-yellow-500">
+                ${Array.from({length: 5}, (_, i) => 
+                  `<span class="${i < Math.floor(provider.rating || 0) ? 'text-yellow-500' : 'text-gray-300'}"><i class="fas fa-star"></i></span>`
+                ).join('')}
+              </div>
+              ${provider.rating > 0 ? 
+                `<span class="text-green-600 font-semibold text-sm">${parseFloat(provider.rating).toFixed(1)} (${provider.review_count || 0})</span>` :
+                `<span class="text-gray-500 text-sm">(${provider.review_count || 0})</span>`
+              }
+            </div>
+          </div>
+          <p class="text-sm text-gray-600 mb-4 italic">"${description}"</p>
+          <div class="mb-4">
+            <p class="text-gray-600 mb-2">Work Rate: <span class="font-bold text-green-600">KES ${hourlyRate}/hour</span></p>
+            <p class="text-sm text-gray-500">📍 ${provider.area || 'N/A'}, ${provider.constituency || 'N/A'}, ${provider.county || 'N/A'}</p>
+          </div>
+          <a href="booking.html?providerId=${provider.id}&providerName=${encodeURIComponent(provider.full_name)}&serviceName=${encodeURIComponent(provider.service_category + ' - ' + subcategory)}&baseFee=${provider.base_fee || 500}&hourlyRate=${provider.hourly_rate || hourlyRate}&serviceId=${provider.service_id || 1}" class="block w-full text-center bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded transition" onclick="return checkLogin()">Book Now</a>
+        </div>
+      `;
+    }
+
+    async function showReviews(providerId, providerName, subcategory) {
+      try {
+        const response = await fetch(`${API_URL}/services/provider/${providerId}/reviews?subcategory=${encodeURIComponent(subcategory)}`);
+        const reviews = await response.json();
+        
+        const modal = document.getElementById('reviewsModal');
+        const reviewsList = document.getElementById('reviewsList');
+        
+        // Update modal title with provider name and subcategory
+        document.querySelector('#reviewsModal h3').textContent = `Reviews for ${providerName} - ${subcategory}`;
+        
+        // Show read-only reviews only
+        if (reviews.length === 0) {
+          reviewsList.innerHTML = '<p class="text-gray-500 text-center py-8">No reviews yet for this service subcategory.</p>';
+        } else {
+          reviewsList.innerHTML = reviews.map(review => `
+            <div class="border-b pb-4 mb-4 last:border-b-0">
+              <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-2">
+                  <span class="font-semibold">${review.client_name || 'Anonymous'}</span>
+                  <div class="flex text-yellow-500">
+                    ${Array.from({length: 5}, (_, i) => 
+                      `<span class="${i < review.rating ? 'text-yellow-500' : 'text-gray-300'}"><i class="fas fa-star"></i></span>`
+                    ).join('')}
+                  </div>
+                </div>
+                <span class="text-sm text-gray-500">${new Date(review.created_at).toLocaleDateString()}</span>
+              </div>
+              <p class="text-gray-700">${review.comment || 'No comment provided'}</p>
+              ${review.service_name ? `<p class="text-sm text-blue-600 mt-1">Service: ${review.service_name}</p>` : ''}
+            </div>
+          `).join('');
+        }
+        
+        modal.classList.remove('hidden');
+      } catch (error) {
+        console.error('Error loading reviews:', error);
+        alert('Unable to load reviews at this time');
+      }
+    }
+
+    function closeReviewsModal() {
+      document.getElementById('reviewsModal').classList.add('hidden');
+    }
+
+    function checkLogin() {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        alert('Please login to book a service');
+        window.location.href = 'index.html';
+        return false;
+      }
+      return true;
+    }
+
+    loadServices();
+    function showProviderProfile(providerId) {
+      console.log('Show provider profile:', providerId);
+      alert('Provider profile feature will be implemented soon!');
+    }
+
+    function checkLogin() {
+      return true;
+    }
+
+    function goBackToDashboard() {
+      window.location.href = 'client-dashboard.html';
+    }
+
+    function searchServices() {
+      const query = document.getElementById('searchInput').value.toLowerCase().trim();
+      if (!query) {
+        filteredCards = [];
+        displayPage(1);
+        return;
+      }
+      
+      filteredCards = allCards.filter(card => {
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = card;
+        const category = tempDiv.querySelector('h3')?.textContent.toLowerCase() || '';
+        const subcategory = tempDiv.querySelector('.text-gray-700')?.textContent.toLowerCase() || '';
+        return category.includes(query) || subcategory.includes(query);
+      });
+      
+      displayPage(1);
+    }
+
+    function resetSearch() {
+      document.getElementById('searchInput').value = '';
+      filteredCards = [];
+      displayPage(1);
+    }
+
+    document.getElementById('searchInput').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') searchServices();
+    });
+
+    // Check if user is logged in and show back button
+    window.addEventListener('DOMContentLoaded', function() {
+      const token = localStorage.getItem('token');
+      const user = JSON.parse(localStorage.getItem('user'));
+      
+      if (token && user && user.role === 'client') {
+        document.getElementById('backToDashboard').classList.remove('hidden');
+      }
+    });
+
+    loadServices();
+  </script>
+</body>
+</html>

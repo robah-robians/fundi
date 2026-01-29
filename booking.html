@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Service - FundiPro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50">
+  <nav class="bg-blue-600 text-white p-4">
+    <div class="container mx-auto flex justify-between items-center">
+      <h1 class="text-2xl font-bold"><a href="index.html" class="text-white">FundiPro</a></h1>
+      <div class="flex space-x-6">
+        <a href="index.html" class="hover:text-blue-200">Home</a>
+        <a href="services.html" class="hover:text-blue-200">Services</a>
+        <a href="about.html" class="hover:text-blue-200">About</a>
+        <a href="contact.html" class="hover:text-blue-200">Contact</a>
+      </div>
+      <div class="space-x-4">
+        <a href="index.html" class="px-4 py-2 bg-white text-blue-600 rounded">Login</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container mx-auto mt-10 px-4 max-w-md">
+    <h2 class="text-3xl font-bold mb-6 text-center">Book Service</h2>
+    
+    <div class="bg-white p-8 rounded-lg shadow">
+      <form onsubmit="handleBookingSubmit(event)">
+        <div class="mb-4">
+          <label class="block mb-2 font-semibold">Provider</label>
+          <input type="text" id="providerName" class="w-full p-2 border rounded bg-gray-100" readonly>
+        </div>
+        <div class="mb-4">
+          <label class="block mb-2 font-semibold">Service</label>
+          <input type="text" id="serviceName" class="w-full p-2 border rounded bg-gray-100" readonly>
+        </div>
+        <div class="mb-4">
+          <label class="block mb-2 font-semibold">Service Address *</label>
+          <input type="text" id="serviceAddress" class="w-full p-2 border rounded" required>
+        </div>
+        <div class="mb-4">
+          <label class="block mb-2 font-semibold">Estimated Time (hours) *</label>
+          <input type="number" id="estimatedTime" class="w-full p-2 border rounded" min="1" step="0.5" value="1" required oninput="calculateTotal()">
+        </div>
+        <div class="mb-4 bg-blue-50 p-4 rounded">
+          <p class="text-sm mb-2">Base Fee: KES <span id="displayBaseFee">0</span></p>
+          <p class="text-lg font-bold">Estimated Cost: KES <span id="displayTotal">0</span></p>
+        </div>
+        <div class="flex gap-4">
+          <button type="submit" class="flex-1 bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700">Confirm Booking</button>
+          <a href="services.html" class="flex-1 bg-gray-300 text-center px-6 py-2 rounded hover:bg-gray-400">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    let bookingData = {};
+
+    function getUrlParams() {
+      const params = new URLSearchParams(window.location.search);
+      return {
+        providerId: params.get('providerId'),
+        providerName: params.get('providerName'),
+        serviceName: params.get('serviceName'),
+        baseFee: parseFloat(params.get('baseFee')) || 0,
+        hourlyRate: parseFloat(params.get('hourlyRate')) || 0,
+        serviceId: params.get('serviceId')
+      };
+    }
+
+    function initBooking() {
+      // Check if user is logged in
+      const token = localStorage.getItem('token');
+      if (!token) {
+        alert('Please login to book a service');
+        window.location.href = 'index.html';
+        return;
+      }
+      
+      bookingData = getUrlParams();
+      document.getElementById('providerName').value = bookingData.providerName || '';
+      document.getElementById('serviceName').value = bookingData.serviceName || '';
+      document.getElementById('displayBaseFee').textContent = (bookingData.baseFee || 0).toFixed(0);
+      calculateTotal();
+    }
+
+    function calculateTotal() {
+      const hours = parseFloat(document.getElementById('estimatedTime').value) || 1;
+      const baseFee = bookingData.baseFee || 0;
+      const hourlyRate = bookingData.hourlyRate || 0;
+      
+      // Total = base fee + (hourly rate × additional hours beyond first hour)
+      const total = baseFee + (hourlyRate * (hours - 1));
+      document.getElementById('displayTotal').textContent = total.toFixed(0);
+    }
+
+    function handleBookingSubmit(event) {
+      event.preventDefault();
+      
+      const serviceAddress = document.getElementById('serviceAddress').value;
+      const estimatedTime = document.getElementById('estimatedTime').value;
+      const totalAmount = document.getElementById('displayTotal').textContent;
+      
+      // Redirect to payment page with booking data
+      const paymentUrl = `payment.html?providerId=${bookingData.providerId}&providerName=${encodeURIComponent(bookingData.providerName)}&serviceName=${encodeURIComponent(bookingData.serviceName)}&serviceAddress=${encodeURIComponent(serviceAddress)}&estimatedTime=${estimatedTime}&totalAmount=${totalAmount}&baseFee=${bookingData.baseFee}&hourlyRate=${bookingData.hourlyRate}&serviceId=${bookingData.serviceId}`;
+      
+      window.location.href = paymentUrl;
+    }
+
+    initBooking();
+  </script>
+</body>
+</html>

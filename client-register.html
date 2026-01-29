@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Client Registration - FundiPro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50">
+  <nav class="bg-blue-600 text-white p-4">
+    <div class="container mx-auto flex justify-between items-center">
+      <h1 class="text-2xl font-bold"><a href="index.html" class="text-white">FundiPro</a></h1>
+      <div class="flex space-x-6">
+        <a href="index.html" class="hover:text-blue-200">Home</a>
+        <a href="services.html" class="hover:text-blue-200">Services</a>
+        <a href="about.html" class="hover:text-blue-200">About</a>
+        <a href="contact.html" class="hover:text-blue-200">Contact</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container mx-auto mt-10 px-4">
+    <div class="max-w-md mx-auto bg-white p-8 rounded-lg shadow-lg">
+      <h3 class="text-2xl font-bold mb-6">Register as Client</h3>
+      <form onsubmit="handleClientRegister(event)">
+        <div class="mb-4">
+          <label class="block mb-2">Full Name</label>
+          <input type="text" id="clientName" class="w-full p-2 border rounded" required>
+        </div>
+        <div class="mb-4">
+          <label class="block mb-2">Email</label>
+          <input type="email" id="clientEmail" class="w-full p-2 border rounded" required>
+        </div>
+        <div class="mb-4">
+          <label class="block mb-2">Phone</label>
+          <input type="tel" id="clientPhone" class="w-full p-2 border rounded" required>
+        </div>
+        <div class="mb-4">
+          <label class="block mb-2">Password</label>
+          <input type="password" id="clientPassword" class="w-full p-2 border rounded" required>
+        </div>
+        <button type="submit" class="w-full bg-blue-600 text-white p-2 rounded hover:bg-blue-700">Register</button>
+        <p class="text-center mt-4 text-sm">Already have an account? <a href="index.html?showLogin=true" class="text-blue-600 hover:underline">Login</a></p>
+      </form>
+    </div>
+  </div>
+
+  <footer class="bg-gray-800 text-white mt-20 py-8">
+    <div class="container mx-auto text-center">
+      <p>&copy; 2026 FundiPro. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="public/js/auth.js"></script>
+</body>
+</html>

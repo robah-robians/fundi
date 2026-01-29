@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Provider Registration - FundiPro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-pink-50">
+  <nav class="bg-blue-600 text-white p-4">
+    <div class="container mx-auto flex justify-between items-center">
+      <h1 class="text-2xl font-bold"><a href="index.html" class="text-white">FundiPro</a></h1>
+      <div class="flex space-x-6">
+        <a href="index.html" class="hover:text-blue-200">Home</a>
+        <a href="services.html" class="hover:text-blue-200">Services</a>
+        <a href="about.html" class="hover:text-blue-200">About</a>
+        <a href="contact.html" class="hover:text-blue-200">Contact</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container mx-auto mt-10 px-4 mb-10">
+    <h2 class="text-3xl font-bold text-center mb-8 text-gray-800">Service Provider Registration</h2>
+    <div class="max-w-3xl mx-auto bg-white p-10 rounded-xl shadow-2xl border border-pink-100">
+      <form onsubmit="handleProviderRegister(event)" enctype="multipart/form-data">
+        <!-- Basic Information -->
+        <div class="bg-pink-50 p-6 rounded-lg mb-6">
+          <h4 class="font-bold text-xl mb-4 text-pink-700 flex items-center">
+            <span class="bg-pink-200 w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">1</span>
+            Basic Information
+          </h4>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block mb-2 font-semibold text-gray-700">Full Name *</label>
+              <input type="text" id="providerName" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-300 focus:border-pink-400" required>
+            </div>
+            <div>
+              <label class="block mb-2 font-semibold text-gray-700">Email *</label>
+              <input type="email" id="providerEmail" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-300 focus:border-pink-400" required>
+            </div>
+            <div>
+              <label class="block mb-2 font-semibold text-gray-700">Phone *</label>
+              <input type="tel" id="providerPhone" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-300 focus:border-pink-400" placeholder="+254 700 000 000" required>
+            </div>
+            <div>
+              <label class="block mb-2 font-semibold text-gray-700">Password *</label>
+              <input type="password" id="providerPassword" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-300 focus:border-pink-400" required>
+            </div>
+          </div>
+        </div>
+
+        <!-- Identity Verification -->
+        <div class="bg-pink-50 p-6 rounded-lg mb-6">
+          <h4 class="font-bold text-xl mb-4 text-pink-700 flex items-center">
+            <span class="bg-pink-200 w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">2</span>
+            Identity Verification
+          </h4>
+          <div class="mb-4">
+            <label class="block mb-2 font-semibold text-gray-700">National ID Number *</label>
+            <input type="text" id="providerNationalId" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-300 focus:border-pink-400" placeholder="12345678" required>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block mb-2 font-semibold text-gray-700">National ID (Front Side) *</label>
+              <input type="file" id="providerIdFront" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-300 focus:border-pink-400" accept="image/*,.pdf" required>
+              <p class="text-xs text-gray-500 mt-1">📄 Clear photo of ID front (Max 5MB)</p>
+            </div>
+            <div>
+              <label class="block mb-2 font-semibold text-gray-700">National ID (Back Side) *</label>
+              <input type="file" id="providerIdBack" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-300 focus:border-pink-400" accept="image/*,.pdf" required>
+              <p class="text-xs text-gray-500 mt-1">📄 Clear photo of ID back (Max 5MB)</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Professional Information -->
+        <div class="bg-pink-50 p-6 rounded-lg mb-6">
+          <h4 class="font-bold text-xl mb-4 text-pink-700 flex items-center">
+            <span class="bg-pink-200 w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">3</span>
+            Professional Information
+          </h4>
+          <div class="mb-4">
+            <label class="block mb-2 font-semibold text-gray-700">Service Category *</label>
+            <select id="providerServiceCategory" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-300 focus:border-pink-400" required onchange="loadSubcategories()">
+              <option value="">Select Category</option>
+            </select>
+          </div>
+          <div class="mb-4">
+            <label class="block mb-2 font-semibold text-gray-700">Sub-Service Categories *</label>
+            <div id="providerSubServiceCategory" class="border border-gray-300 rounded-lg p-3 max-h-40 overflow-y-auto">
+              <p class="text-gray-500 text-sm">Select category first to see sub-services</p>
+            </div>
+          </div>
+          <div class="mb-4">
+            <label class="block mb-2 font-semibold text-gray-700">Service Description *</label>
+            <textarea id="serviceDescription" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-300 focus:border-pink-400" rows="3" maxlength="200" placeholder="Describe your services and expertise (max 200 characters)" required></textarea>
+            <p class="text-xs text-gray-500 mt-1"><span id="charCount">0</span>/200 characters</p>
+          </div>
+          <div>
+            <label class="block mb-2 font-semibold text-gray-700">Professional Certificate *</label>
+            <input type="file" id="providerCertificate" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-300 focus:border-pink-400" accept="image/*,.pdf" required>
+            <p class="text-xs text-gray-500 mt-1">📜 Upload certificate or training document (Max 5MB)</p>
+          </div>
+        </div>
+
+        <!-- Service Region -->
+        <div class="bg-pink-50 p-6 rounded-lg mb-6">
+          <h4 class="font-bold text-xl mb-4 text-pink-700 flex items-center">
+            <span class="bg-pink-200 w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">4</span>
+            Service Region
+          </h4>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block mb-2 font-semibold text-gray-700">County *</label>
+              <select id="providerCounty" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-300 focus:border-pink-400" required onchange="loadConstituencies()">
+                <option value="">Select County</option>
+              </select>
+            </div>
+            <div>
+              <label class="block mb-2 font-semibold text-gray-700">Constituency *</label>
+              <select id="providerConstituency" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-300 focus:border-pink-400" required>
+                <option value="">Select Constituency</option>
+              </select>
+            </div>
+          </div>
+          <div class="mt-4">
+            <label class="block mb-2 font-semibold text-gray-700">Area/Estate *</label>
+            <input type="text" id="providerArea" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-300 focus:border-pink-400" placeholder="e.g., Westlands, Kilimani" required>
+          </div>
+        </div>
+
+        <!-- Bank Details -->
+        <div class="bg-pink-50 p-6 rounded-lg mb-6">
+          <h4 class="font-bold text-xl mb-4 text-pink-700 flex items-center">
+            <span class="bg-pink-200 w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">5</span>
+            Bank Account Details
+          </h4>
+          <p class="text-sm text-gray-600 mb-4 bg-yellow-50 p-3 rounded border-l-4 border-yellow-400">💳 Payment Method: Bank Transfer Only</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block mb-2 font-semibold text-gray-700">Bank Name *</label>
+              <select id="providerBankName" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-300 focus:border-pink-400" required>
+                <option value="">Select Bank</option>
+                <option value="Equity Bank">Equity Bank</option>
+                <option value="KCB Bank">KCB Bank</option>
+                <option value="Cooperative Bank">Cooperative Bank</option>
+                <option value="NCBA Bank">NCBA Bank</option>
+                <option value="Absa Bank">Absa Bank</option>
+                <option value="Standard Chartered">Standard Chartered</option>
+                <option value="Stanbic Bank">Stanbic Bank</option>
+                <option value="I&M Bank">I&M Bank</option>
+                <option value="Family Bank">Family Bank</option>
+                <option value="DTB Bank">DTB Bank</option>
+              </select>
+            </div>
+            <div>
+              <label class="block mb-2 font-semibold text-gray-700">Account Number *</label>
+              <input type="text" id="providerAccountNumber" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-300 focus:border-pink-400" placeholder="1234567890" required>
+            </div>
+            <div>
+              <label class="block mb-2 font-semibold text-gray-700">Account Name *</label>
+              <input type="text" id="providerAccountName" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-300 focus:border-pink-400" required>
+              <p class="text-xs text-gray-500 mt-1">⚠️ Must match your registered name</p>
+            </div>
+            <div>
+              <label class="block mb-2 font-semibold text-gray-700">Branch Name *</label>
+              <input type="text" id="providerBranchName" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-300 focus:border-pink-400" placeholder="e.g., Nairobi Branch" required>
+            </div>
+          </div>
+        </div>
+
+        <!-- Terms and Conditions -->
+        <div class="bg-pink-50 p-6 rounded-lg mb-6">
+          <h4 class="font-bold text-xl mb-4 text-pink-700 flex items-center">
+            <span class="bg-pink-200 w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">6</span>
+            Terms and Conditions
+          </h4>
+          <div class="mb-4">
+            <button type="button" onclick="toggleTerms()" class="flex items-center justify-between w-full p-3 bg-gray-100 rounded-lg hover:bg-gray-200">
+              <span class="font-semibold">📋 Read Terms and Conditions</span>
+              <span id="termsToggle">▼</span>
+            </button>
+            <div id="termsContent" class="hidden mt-3 p-4 bg-white border rounded-lg max-h-60 overflow-y-auto text-sm">
+              <h5 class="font-bold mb-2">FundiPro Provider Terms and Conditions</h5>
+              <p class="mb-2"><strong>1. Registration Fee:</strong> A one-time registration fee of KES 2,000 is required to complete your provider registration.</p>
+              <p class="mb-2"><strong>2. Service Quality:</strong> You agree to provide professional, high-quality services to all clients.</p>
+              <p class="mb-2"><strong>3. Commission:</strong> FundiPro charges a 10% commission on all completed services.</p>
+              <p class="mb-2"><strong>4. Payment:</strong> Payments are processed within 24-48 hours after service completion.</p>
+              <p class="mb-2"><strong>5. Verification:</strong> All documents must be authentic and belong to you.</p>
+              <p class="mb-2"><strong>6. Conduct:</strong> Maintain professional conduct and respect client property.</p>
+              <p class="mb-2"><strong>7. Availability:</strong> Only accept jobs you can complete within agreed timeframes.</p>
+              <p class="mb-2"><strong>8. Disputes:</strong> Any disputes will be resolved through FundiPro's mediation process.</p>
+            </div>
+          </div>
+          <div class="flex items-center mb-4">
+            <input type="checkbox" id="agreeTerms" class="mr-3" required>
+            <label for="agreeTerms" class="text-sm text-gray-700">I agree to the Terms and Conditions *</label>
+          </div>
+          <div class="bg-yellow-50 p-4 rounded-lg border-l-4 border-yellow-400">
+            <p class="text-sm font-semibold text-yellow-800">💰 Registration Fee: KES 2,000</p>
+            <p class="text-xs text-yellow-700 mt-1">You will be redirected to payment after submitting this form</p>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full bg-gradient-to-r from-pink-500 to-pink-600 text-white p-4 rounded-lg font-bold text-lg hover:from-pink-600 hover:to-pink-700 shadow-lg transition duration-300">💳 Complete Registration & Pay KES 2,000</button>
+        <p class="text-center mt-6 text-sm text-gray-600">Already have an account? <a href="index.html?showLogin=true" class="text-pink-600 font-semibold hover:underline">Login here</a></p>
+      </form>
+    </div>
+  </div>
+
+  <footer class="bg-gray-800 text-white py-8">
+    <div class="container mx-auto text-center">
+      <p>&copy; 2026 FundiPro. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="public/js/counties-data.js"></script>
+  <script src="public/js/services-data.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      populateServiceCategories();
+      populateCounties();
+    });
+    
+    function populateServiceCategories() {
+      const select = document.getElementById('providerServiceCategory');
+      select.innerHTML = '<option value="">Select Category</option>';
+      Object.keys(SERVICES_DATA).forEach(category => {
+        select.innerHTML += `<option value="${category}">${category}</option>`;
+      });
+    }
+    
+    function loadSubcategories() {
+      const category = document.getElementById('providerServiceCategory').value;
+      const container = document.getElementById('providerSubServiceCategory');
+      container.innerHTML = '';
+      
+      if (SERVICES_DATA[category]) {
+        SERVICES_DATA[category].subcategories.forEach(sub => {
+          const div = document.createElement('div');
+          div.className = 'flex items-center mb-2';
+          div.innerHTML = `
+            <input type="checkbox" id="sub_${sub.id}" name="subcategories" value="${sub.id}" class="mr-2">
+            <label for="sub_${sub.id}" class="text-sm">${sub.name}</label>
+          `;
+          container.appendChild(div);
+        });
+      } else {
+        container.innerHTML = '<p class="text-gray-500 text-sm">Select category first to see sub-services</p>';
+      }
+    }
+    
+    function toggleTerms() {
+      const content = document.getElementById('termsContent');
+      const toggle = document.getElementById('termsToggle');
+      if (content.classList.contains('hidden')) {
+        content.classList.remove('hidden');
+        toggle.textContent = '▲';
+      } else {
+        content.classList.add('hidden');
+        toggle.textContent = '▼';
+      }
+    }
+    
+    // Character counter for service description
+    document.addEventListener('DOMContentLoaded', function() {
+      const textarea = document.getElementById('serviceDescription');
+      const counter = document.getElementById('charCount');
+      
+      textarea.addEventListener('input', function() {
+        counter.textContent = this.value.length;
+      });
+    });
+    
+    function populateCounties() {
+      const select = document.getElementById('providerCounty');
+      select.innerHTML = '<option value="">Select County</option>';
+      Object.keys(KENYA_COUNTIES).sort().forEach(county => {
+        select.innerHTML += `<option value="${county}">${county}</option>`;
+      });
+    }
+    
+    function loadConstituencies() {
+      const county = document.getElementById('providerCounty').value;
+      const select = document.getElementById('providerConstituency');
+      select.innerHTML = '<option value="">Select Constituency</option>';
+      
+      if (KENYA_COUNTIES[county]) {
+        KENYA_COUNTIES[county].forEach(constituency => {
+          select.innerHTML += `<option value="${constituency}">${constituency}</option>`;
+        });
+      }
+    }
+    
+    function handleProviderRegister(event) {
+      event.preventDefault();
+      
+      // Get selected subcategories
+      const selectedSubcategories = [];
+      document.querySelectorAll('input[name="subcategories"]:checked').forEach(checkbox => {
+        selectedSubcategories.push(checkbox.value);
+      });
+      
+      if (selectedSubcategories.length === 0) {
+        alert('Please select at least one sub-service category');
+        return;
+      }
+      
+      // Create FormData for file uploads
+      const formData = new FormData();
+      
+      // Add text fields
+      formData.append('fullName', document.getElementById('providerName').value);
+      formData.append('email', document.getElementById('providerEmail').value);
+      formData.append('phone', document.getElementById('providerPhone').value);
+      formData.append('password', document.getElementById('providerPassword').value);
+      formData.append('nationalId', document.getElementById('providerNationalId').value);
+      formData.append('serviceCategory', document.getElementById('providerServiceCategory').value);
+      formData.append('subcategories', JSON.stringify(selectedSubcategories));
+      formData.append('serviceDescription', document.getElementById('serviceDescription').value);
+      formData.append('county', document.getElementById('providerCounty').value);
+      formData.append('constituency', document.getElementById('providerConstituency').value);
+      formData.append('area', document.getElementById('providerArea').value);
+      formData.append('bankName', document.getElementById('providerBankName').value);
+      formData.append('accountNumber', document.getElementById('providerAccountNumber').value);
+      formData.append('accountName', document.getElementById('providerAccountName').value);
+      formData.append('branchName', document.getElementById('providerBranchName').value);
+      
+      // Add files
+      const idFront = document.getElementById('providerIdFront').files[0];
+      const idBack = document.getElementById('providerIdBack').files[0];
+      const certificate = document.getElementById('providerCertificate').files[0];
+      
+      if (idFront) formData.append('id_front', idFront);
+      if (idBack) formData.append('id_back', idBack);
+      if (certificate) formData.append('certificate', certificate);
+      
+      // Submit to backend
+      const submitButton = document.querySelector('button[type="submit"]');
+      submitButton.disabled = true;
+      submitButton.innerHTML = '⏳ Registering...';
+      
+      fetch('http://localhost:5000/api/auth/register/provider', {
+        method: 'POST',
+        body: formData
+      })
+      .then(async response => {
+        const contentType = response.headers.get('content-type');
+        if (contentType && contentType.includes('application/json')) {
+          return response.json();
+        } else {
+          const text = await response.text();
+          console.error('Server returned non-JSON response:', text);
+          throw new Error('Server error. Please check if all fields are filled correctly.');
+        }
+      })
+      .then(data => {
+        if (data.providerId) {
+          // Store provider ID for payment
+          const registrationData = {
+            providerId: data.providerId,
+            phone: document.getElementById('providerPhone').value
+          };
+          localStorage.setItem('pendingRegistration', JSON.stringify(registrationData));
+          
+          // Redirect to payment page
+          window.location.href = 'provider-payment.html';
+        } else {
+          throw new Error(data.error || 'Registration failed');
+        }
+      })
+      .catch(error => {
+        console.error('Registration error:', error);
+        alert('Registration failed: ' + error.message);
+        submitButton.disabled = false;
+        submitButton.innerHTML = '💳 Complete Registration & Pay KES 2,000';
+      });
+    }
+  </script>
+</body>
+</html>

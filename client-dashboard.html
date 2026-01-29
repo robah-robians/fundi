@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Client Dashboard - FundiPro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    @keyframes glitter {
+      0%, 100% { color: #00ff00; text-shadow: 0 0 10px #00ff00, 0 0 20px #00ff00, 0 0 30px #00ff00; }
+      50% { color: #32ff32; text-shadow: 0 0 20px #32ff32, 0 0 30px #32ff32, 0 0 40px #32ff32; }
+    }
+    .glitter { animation: glitter 1.5s ease-in-out infinite; }
+  </style>
+</head>
+<body class="bg-gray-50">
+  <div class="flex h-screen">
+    <aside class="w-64 bg-blue-600 text-white">
+      <div class="p-4">
+        <h2 class="text-2xl font-bold">FundiPro</h2>
+        <p class="text-sm" id="userName"></p>
+      </div>
+      <nav class="mt-8">
+        <a href="#" onclick="showSection('dashboard')" class="block px-4 py-3 hover:bg-blue-700">Dashboard</a>
+        <a href="services.html" class="block px-4 py-3 hover:bg-blue-700">Book a Service</a>
+        <a href="#" onclick="showSection('bookings')" class="block px-4 py-3 hover:bg-blue-700">My Bookings</a>
+        <a href="#" onclick="showSection('customercare')" class="block px-4 py-3 hover:bg-blue-700">Customer Care</a>
+        <a href="#" onclick="showSection('support')" class="block px-4 py-3 hover:bg-blue-700">Support</a>
+        <a href="#" onclick="showSection('profile')" class="block px-4 py-3 hover:bg-blue-700">Profile</a>
+        <a href="#" onclick="logout()" class="block px-4 py-3 hover:bg-blue-700">Logout</a>
+      </nav>
+    </aside>
+
+    <main class="flex-1 overflow-y-auto p-8 bg-red-900">
+      <div id="dashboard" class="section text-white h-full relative">
+        <div class="absolute top-4 right-4 flex items-center gap-4">
+          <div id="dashboardProfilePicture" class="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden border-2 border-white">
+            <span class="text-gray-500 text-sm">No Image</span>
+          </div>
+          <h1 class="text-3xl font-bold glitter" id="welcomeMessage">Welcome</h1>
+        </div>
+      </div>
+
+      <div id="book" class="section hidden text-white">
+        <h1 class="text-3xl font-bold mb-6">Book a Service</h1>
+        <form onsubmit="handleBookService(event)" class="bg-white p-6 rounded-lg shadow max-w-2xl">
+          <div class="mb-4">
+            <label class="block mb-2">Service Category</label>
+            <select id="serviceCategory" class="w-full p-2 border rounded" onchange="loadSubcategories()" required>
+              <option value="">Select Category</option>
+            </select>
+          </div>
+          <div class="mb-4">
+            <label class="block mb-2">Service Subcategory</label>
+            <select id="serviceSubcategory" class="w-full p-2 border rounded" required>
+              <option value="">Select Subcategory</option>
+            </select>
+          </div>
+          <div class="mb-4">
+            <label class="block mb-2">Service Address</label>
+            <input type="text" id="serviceAddress" class="w-full p-2 border rounded" required>
+          </div>
+          <div class="mb-4">
+            <label class="block mb-2">Landmark (Optional)</label>
+            <input type="text" id="landmark" class="w-full p-2 border rounded">
+          </div>
+          <div class="grid grid-cols-2 gap-4 mb-4">
+            <div>
+              <label class="block mb-2">Latitude</label>
+              <input type="number" step="any" id="latitude" class="w-full p-2 border rounded" required>
+            </div>
+            <div>
+              <label class="block mb-2">Longitude</label>
+              <input type="number" step="any" id="longitude" class="w-full p-2 border rounded" required>
+            </div>
+          </div>
+          <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded">Book Service</button>
+        </form>
+      </div>
+
+      <div id="bookings" class="section hidden text-white">
+        <h1 class="text-3xl font-bold mb-6">My Bookings</h1>
+        
+        <!-- Recent Bookings -->
+        <div class="mb-8">
+          <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl font-semibold">Recent Bookings</h2>
+            <button onclick="toggleAllBookings()" id="viewAllBtn" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">View All</button>
+          </div>
+          <div id="recentBookingsList" class="space-y-4"></div>
+          <div id="allBookingsList" class="space-y-4 hidden"></div>
+        </div>
+        
+        <!-- Booking History -->
+        <div>
+          <h2 class="text-xl font-semibold mb-4">Booking History</h2>
+          <p class="text-gray-300 mb-4">Completed services - Leave reviews for your providers</p>
+          <div id="bookingHistoryList" class="space-y-4"></div>
+        </div>
+      </div>
+
+      <div id="customercare" class="section hidden text-white">
+        <h1 class="text-3xl font-bold mb-6">Customer Care</h1>
+        <div class="bg-white rounded-lg shadow p-6 max-w-4xl">
+          <div class="flex h-96">
+            <div class="flex-1 flex flex-col">
+              <div class="flex-1 bg-gray-50 p-4 overflow-y-auto mb-4 rounded" id="customerCareMessages">
+                <p class="text-gray-500 text-center">Start a conversation with customer care...</p>
+              </div>
+              <div class="flex gap-2">
+                <input type="text" id="customerCareInput" placeholder="Type your message..." class="flex-1 p-2 border rounded text-gray-800">
+                <button onclick="sendCustomerCareMessage()" class="bg-blue-600 text-white px-4 py-2 rounded">Send</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="support" class="section hidden text-white">
+        <h1 class="text-3xl font-bold mb-6">Support</h1>
+        <button onclick="showCreateTicket()" class="bg-blue-600 text-white px-6 py-2 rounded mb-4">Create Ticket</button>
+        <div id="ticketsList" class="space-y-4"></div>
+      </div>
+
+      <div id="profile" class="section hidden text-white">
+        <h1 class="text-3xl font-bold mb-6">Profile Settings</h1>
+        <div class="bg-white p-6 rounded-lg shadow max-w-2xl">
+          <form onsubmit="handleUpdateProfile(event)">
+            <div class="grid grid-cols-2 gap-6">
+              <div>
+                <label class="block mb-2 font-semibold text-gray-700">Full Name</label>
+                <input type="text" id="profileFullName" class="w-full p-3 border rounded text-gray-800" placeholder="Your full name">
+              </div>
+              <div>
+                <label class="block mb-2 font-semibold text-gray-700">Email</label>
+                <input type="email" id="profileEmail" class="w-full p-3 border rounded text-gray-800" placeholder="your@email.com">
+              </div>
+              <div>
+                <label class="block mb-2 font-semibold text-gray-700">Phone Number</label>
+                <input type="tel" id="profilePhone" class="w-full p-3 border rounded text-gray-800" placeholder="0700000000">
+              </div>
+            </div>
+            <div class="mt-6">
+              <label class="block mb-2 font-semibold text-gray-700">Profile Picture</label>
+              <div class="flex items-center gap-4">
+                <div id="profilePicturePreview" class="w-20 h-20 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden border-2 border-gray-300">
+                  <span class="text-gray-500 text-sm">No Image</span>
+                </div>
+                <div class="flex-1">
+                  <input type="file" id="profilePicture" class="w-full p-3 border rounded" accept="image/*" onchange="previewProfilePicture(this)">
+                  <p class="text-sm text-gray-500 mt-1">Upload a profile photo (JPG, PNG)</p>
+                </div>
+              </div>
+            </div>
+            <div class="mt-6 flex gap-4">
+              <button type="submit" class="bg-blue-600 text-white px-6 py-3 rounded hover:bg-blue-700">Update Profile</button>
+              <button type="button" onclick="loadProfile()" class="bg-gray-500 text-white px-6 py-3 rounded hover:bg-gray-600">Reset</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Review Modal -->
+  <div id="reviewModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white p-8 rounded-lg max-w-md w-full">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-2xl font-bold text-gray-800">Leave a Review</h3>
+        <button onclick="closeReviewModal()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+      </div>
+      
+      <form onsubmit="submitBookingReview(event)">
+        <div class="mb-4">
+          <p class="text-gray-600 mb-2">Provider: <span id="reviewProviderName" class="font-semibold"></span></p>
+          <p class="text-gray-600 mb-4">Service: <span id="reviewServiceName" class="font-semibold"></span></p>
+        </div>
+        
+        <div class="mb-4">
+          <label class="block text-sm font-medium mb-2 text-gray-700">Rating:</label>
+          <div class="flex gap-1" id="reviewRatingStars">
+            <span class="cursor-pointer text-3xl text-gray-300 hover:text-green-500" onclick="setReviewRating(1)"><i class="fas fa-star"></i></span>
+            <span class="cursor-pointer text-3xl text-gray-300 hover:text-green-500" onclick="setReviewRating(2)"><i class="fas fa-star"></i></span>
+            <span class="cursor-pointer text-3xl text-gray-300 hover:text-green-500" onclick="setReviewRating(3)"><i class="fas fa-star"></i></span>
+            <span class="cursor-pointer text-3xl text-gray-300 hover:text-green-500" onclick="setReviewRating(4)"><i class="fas fa-star"></i></span>
+            <span class="cursor-pointer text-3xl text-gray-300 hover:text-green-500" onclick="setReviewRating(5)"><i class="fas fa-star"></i></span>
+          </div>
+          <input type="hidden" id="selectedRating" required>
+        </div>
+        
+        <div class="mb-4">
+          <label class="block text-sm font-medium mb-2 text-gray-700">Comment:</label>
+          <textarea id="reviewCommentText" class="w-full p-3 border rounded text-gray-800" rows="4" placeholder="Share your experience with this provider..."></textarea>
+        </div>
+        
+        <div class="flex gap-3">
+          <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700">Submit Review</button>
+          <button type="button" onclick="closeReviewModal()" class="bg-gray-300 text-gray-700 px-6 py-2 rounded hover:bg-gray-400">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="public/js/client.js"></script>
+</body>
+</html>

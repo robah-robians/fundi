@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - FundiPro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="public/css/admin-styles.css">
+</head>
+<body class="bg-gray-50" style="background-image: url('https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcQwYxWvONzCiBaVYfaKm6UP_Nk8ITIwyAe8yivcRz_Qni_HGPYlC984WdAjUc-Cl6qbxc2HeV7atvUT1V15VGyCZSXPRxaBdTtFOYo5Uso&usqp=CAc'); background-size: cover; background-position: center; background-attachment: fixed;">
+  <div class="flex h-screen">
+    <aside class="w-64 bg-purple-600 text-white">
+      <div class="p-4">
+        <h2 class="text-2xl font-bold">FundiPro Admin</h2>
+      </div>
+      <nav class="mt-8">
+        <a href="#" onclick="showSection('dashboard')" class="block px-4 py-3 hover:bg-purple-700">Dashboard</a>
+        <a href="#" onclick="showSection('customercare')" class="block px-4 py-3 hover:bg-purple-700 flex items-center justify-between">
+          <span>Customer Care</span>
+          <span class="notification-badge bg-red-500 text-white text-xs rounded-full px-2 py-1" style="display: none;">0</span>
+        </a>
+        <a href="#" onclick="showSection('clients')" class="block px-4 py-3 hover:bg-purple-700">Clients</a>
+        <a href="#" onclick="showSection('providers')" class="block px-4 py-3 hover:bg-purple-700">Providers</a>
+        <a href="#" onclick="showSection('verification')" class="block px-4 py-3 hover:bg-purple-700">Provider Verification</a>
+        <a href="#" onclick="showSection('services')" class="block px-4 py-3 hover:bg-purple-700">Service Categories</a>
+        <a href="#" onclick="showSection('bookings')" class="block px-4 py-3 hover:bg-purple-700">All Bookings</a>
+        <a href="#" onclick="showSection('payments')" class="block px-4 py-3 hover:bg-purple-700">Payments</a>
+        <a href="#" onclick="showSection('reports')" class="block px-4 py-3 hover:bg-purple-700">Reports</a>
+
+        <a href="#" onclick="logout()" class="block px-4 py-3 hover:bg-purple-700">Logout</a>
+      </nav>
+    </aside>
+
+    <main class="flex-1 overflow-y-auto p-8">
+      <div id="dashboard" class="section">
+        <div class="overflow-hidden relative">
+          <h1 class="text-4xl font-bold mb-6 glitter-text slide-text">Welcome Admin</h1>
+          <h1 class="text-4xl font-bold mb-6 glitter-text slide-text absolute top-0" style="animation-delay: 4s;">Welcome Admin</h1>
+        </div>
+
+      </div>
+
+      <div id="customercare" class="section hidden">
+        <h1 class="text-3xl font-bold mb-6">Customer Care Inquiries</h1>
+        <p class="text-gray-600 mb-4">Messages from Customer Care Desk to Admin</p>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-1">
+            <div class="bg-white rounded-lg shadow p-4">
+              <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-semibold">Care Desk Inquiries</h3>
+                <button onclick="loadCustomerCareConversations()" class="text-sm bg-purple-600 text-white px-3 py-1 rounded hover:bg-purple-700">Refresh</button>
+              </div>
+              <div id="conversationsList" class="space-y-2 max-h-96 overflow-y-auto">
+                <p class="text-gray-500 text-center py-4">Loading...</p>
+              </div>
+            </div>
+          </div>
+          <div class="lg:col-span-2">
+            <div class="bg-white rounded-lg shadow p-4 h-96 flex flex-col">
+              <div class="border-b pb-2 mb-4">
+                <h3 class="text-lg font-semibold" id="chatHeader">Select an inquiry</h3>
+              </div>
+              <div class="flex-1 bg-gray-50 p-4 overflow-y-auto mb-4 rounded" id="chatMessages">
+                <p class="text-gray-500 text-center">Select an inquiry to start responding</p>
+              </div>
+              <div class="flex gap-2">
+                <input type="text" id="adminChatInput" placeholder="Type your response to customer care..." class="flex-1 p-2 border rounded" disabled>
+                <button onclick="sendAdminMessage()" class="bg-purple-600 text-white px-4 py-2 rounded" disabled id="sendBtn">Send</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="clients" class="section hidden">
+        <h1 class="text-3xl font-bold mb-6">All Clients</h1>
+        <div class="bg-white rounded-lg shadow overflow-hidden">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-purple-600 text-white">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Full Name</th>
+                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Email</th>
+                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Phone</th>
+                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Registered</th>
+              </tr>
+            </thead>
+            <tbody id="clientsList" class="bg-white divide-y divide-gray-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="providers" class="section hidden">
+        <div class="bg-white sticky top-0 z-10 border-b border-gray-200 p-4 mb-6">
+          <div class="flex justify-between items-center">
+            <div></div>
+            <h1 class="text-3xl font-bold">All Providers</h1>
+            <div class="text-lg font-semibold text-gray-600">
+              Total: <span id="totalProvidersCount">0</span>
+            </div>
+          </div>
+        </div>
+        <div class="bg-white rounded-lg shadow">
+          <div class="overflow-x-auto max-h-[600px] overflow-y-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+              <thead class="bg-purple-600 text-white sticky top-0 z-10">
+                <tr>
+                  <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Full Name</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Email</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Phone</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">National ID</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Service</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Location</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Bank</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Status</th>
+                  <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="allProvidersList" class="bg-white divide-y divide-gray-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="verification" class="section hidden">
+        <h1 class="text-3xl font-bold mb-6">Provider Verification</h1>
+        <div class="bg-white rounded-lg shadow overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-purple-600 text-white">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Provider Name</th>
+                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Email</th>
+                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Phone</th>
+                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">National ID</th>
+                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Service Category</th>
+                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Status</th>
+                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="providersList" class="bg-white divide-y divide-gray-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="services" class="section hidden">
+        <h1 class="text-3xl font-bold mb-6">Service Categories</h1>
+        <button onclick="showAddService()" class="bg-purple-600 text-white px-6 py-2 rounded mb-4">Add Service</button>
+        <div class="bg-white rounded-lg shadow overflow-hidden">
+          <table class="w-full">
+            <thead class="bg-purple-600 text-white">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Service Name</th>
+                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Base Fee (KES)</th>
+                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Hourly Rate (KES)</th>
+                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="servicesTableBody" class="bg-white divide-y divide-gray-200">
+              <!-- Services will be loaded here -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="payments" class="section hidden">
+        <h1 class="text-3xl font-bold mb-6">Payment Management</h1>
+        
+        <!-- System Earnings Summary -->
+        <div class="grid grid-cols-3 gap-6 mb-8">
+          <div class="bg-white p-6 rounded-lg shadow">
+            <h3 class="text-gray-600 text-sm font-medium">Total Revenue</h3>
+            <p class="text-3xl font-bold text-green-600" id="paymentsTotalRevenue">KES 0</p>
+          </div>
+          <div class="bg-white p-6 rounded-lg shadow">
+            <h3 class="text-gray-600 text-sm font-medium">Total Commission</h3>
+            <p class="text-3xl font-bold text-purple-600" id="totalCommission">KES 0</p>
+          </div>
+          <div class="bg-white p-6 rounded-lg shadow">
+            <h3 class="text-gray-600 text-sm font-medium">Provider Payments</h3>
+            <p class="text-3xl font-bold text-blue-600" id="totalProviderPayments">KES 0</p>
+          </div>
+        </div>
+
+        <!-- Provider Payments Table -->
+        <div class="bg-white rounded-lg shadow overflow-hidden">
+          <div class="p-6 border-b">
+            <h3 class="text-xl font-semibold">Provider Payments</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full">
+              <thead class="bg-purple-600 text-white">
+                <tr>
+                  <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Provider</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Bank Details</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Service</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Total Amount</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Commission</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Provider Amount</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Date</th>
+                </tr>
+              </thead>
+              <tbody id="paymentsTableBody" class="bg-white divide-y divide-gray-200">
+                <!-- Payments will be loaded here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="bookings" class="section hidden">
+        <h1 class="text-3xl font-bold mb-6">All Bookings</h1>
+        <div class="bg-white rounded-lg shadow overflow-hidden">
+          <table class="w-full">
+            <thead class="bg-purple-600 text-white">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Booking ID</th>
+                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Service</th>
+                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Client</th>
+                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Provider</th>
+                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Address</th>
+                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Amount</th>
+                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Status</th>
+                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Date</th>
+                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="bookingsTableBody" class="bg-white divide-y divide-gray-200">
+              <!-- Bookings will be loaded here -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="reports" class="section hidden">
+        <h1 class="text-3xl font-bold mb-6">Service Reports & Analytics</h1>
+        
+        <!-- Charts Section -->
+        <div class="grid grid-cols-2 gap-6 mb-6 no-print">
+          <div class="bg-white p-6 rounded-lg shadow">
+            <h3 class="text-xl font-bold mb-4 text-purple-600">Most Booked Services</h3>
+            <div style="height: 250px; position: relative;">
+              <canvas id="bookedServicesChart"></canvas>
+            </div>
+          </div>
+          <div class="bg-white p-6 rounded-lg shadow">
+            <h3 class="text-xl font-bold mb-4 text-purple-600">Provider Service Distribution</h3>
+            <div style="height: 250px; position: relative;">
+              <canvas id="registeredServicesChart"></canvas>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Date Filter -->
+        <div class="bg-white p-6 rounded-lg shadow mb-6">
+          <h3 class="text-xl font-semibold mb-4">Filter by Date Range</h3>
+          <div class="flex gap-4 items-end">
+            <div class="flex-1">
+              <label class="block mb-2 text-sm font-medium">Start Date</label>
+              <input type="date" id="reportStartDate" class="w-full p-2 border rounded">
+            </div>
+            <div class="flex-1">
+              <label class="block mb-2 text-sm font-medium">End Date</label>
+              <input type="date" id="reportEndDate" class="w-full p-2 border rounded">
+            </div>
+            <button onclick="loadReports()" class="bg-purple-600 text-white px-6 py-2 rounded hover:bg-purple-700">Generate Report</button>
+            <button onclick="clearReportFilters()" class="bg-gray-500 text-white px-6 py-2 rounded hover:bg-gray-600">Clear</button>
+            <button onclick="generateProfessionalReport()" class="bg-green-600 text-white px-6 py-2 rounded hover:bg-green-700">🖨️ Print Report</button>
+          </div>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="grid grid-cols-4 gap-6 mb-6">
+          <div class="bg-white p-6 rounded-lg shadow">
+            <h3 class="text-gray-600 text-sm font-medium">Total Bookings</h3>
+            <p class="text-3xl font-bold text-blue-600" id="reportTotalBookings">0</p>
+          </div>
+          <div class="bg-white p-6 rounded-lg shadow">
+            <h3 class="text-gray-600 text-sm font-medium">Completed</h3>
+            <p class="text-3xl font-bold text-green-600" id="reportCompletedBookings">0</p>
+          </div>
+          <div class="bg-white p-6 rounded-lg shadow">
+            <h3 class="text-gray-600 text-sm font-medium">Total Revenue</h3>
+            <p class="text-3xl font-bold text-purple-600" id="reportTotalRevenue">KES 0</p>
+          </div>
+          <div class="bg-white p-6 rounded-lg shadow">
+            <h3 class="text-gray-600 text-sm font-medium">Commission Earned</h3>
+            <p class="text-3xl font-bold text-orange-600" id="reportTotalCommission">KES 0</p>
+          </div>
+        </div>
+
+        <!-- Top Services Table -->
+        <div class="bg-white rounded-lg shadow overflow-hidden">
+          <div class="p-6 border-b">
+            <h3 class="text-xl font-semibold">Top Services Performance</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full">
+              <thead class="bg-purple-600 text-white">
+                <tr>
+                  <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Service Category</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Total Bookings</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Completed</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Total Revenue</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Commission</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Avg Booking Value</th>
+                </tr>
+              </thead>
+              <tbody id="topServicesTableBody" class="bg-white divide-y divide-gray-200">
+                <!-- Top services will be loaded here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+
+    </main>
+  </div>
+
+  <div id="addServiceModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white p-8 rounded-lg max-w-md w-full">
+      <h3 class="text-2xl font-bold mb-4">Add Service Category</h3>
+      <form onsubmit="handleAddService(event)">
+        <div class="mb-4">
+          <label class="block mb-2">Service Name</label>
+          <input type="text" id="serviceName" class="w-full p-2 border rounded" required>
+        </div>
+        <div class="mb-4">
+          <label class="block mb-2">Base Fee (KES)</label>
+          <input type="number" step="0.01" id="baseFee" class="w-full p-2 border rounded" required>
+        </div>
+        <div class="mb-4">
+          <label class="block mb-2">Time Rate (KES/min)</label>
+          <input type="number" step="0.01" id="timeRate" class="w-full p-2 border rounded" required>
+        </div>
+        <div class="mb-4">
+          <label class="block mb-2">Distance Rate (KES/km)</label>
+          <input type="number" step="0.01" id="distanceRate" class="w-full p-2 border rounded" required>
+        </div>
+        <div class="flex gap-4">
+          <button type="submit" class="flex-1 bg-purple-600 text-white px-6 py-2 rounded">Add</button>
+          <button type="button" onclick="hideAddService()" class="flex-1 bg-gray-300 px-6 py-2 rounded">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="providerDetailsModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white p-8 rounded-lg max-w-4xl w-full max-h-screen overflow-y-auto">
+      <div class="flex justify-between items-center mb-6">
+        <h3 class="text-2xl font-bold">Provider Details</h3>
+        <button onclick="hideProviderDetails()" class="text-gray-500 hover:text-gray-700">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div id="providerDetailsContent"></div>
+    </div>
+  </div>
+
+  <script src="public/js/subcategory-helper.js"></script>
+  <script src="public/js/admin.js"></script>
+</body>
+</html>
